@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ağırlık Hesapla | Onur Özyiğit</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --accent: #4cc9f0;
+            --success: #4caf50;
+            --bg: #f0f2f5;
+            --card-bg: #ffffff;
+            --text: #2b2d42;
+            --text-light: #8d99ae;
+            --radius: 16px;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .app-wrapper {
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        header { text-align: center; padding: 10px 0; }
+        header h1 { margin: 0; font-size: 22px; font-weight: 700; color: var(--primary); }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        @media (max-width: 600px) { .main-grid { grid-template-columns: 1fr; } }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            border: 1px solid rgba(255,255,255,0.8);
+        }
+
+        h3 {
+            margin: 0 0 15px 0;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .selector-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+
+        .opt-btn {
+            background: #f8f9fa;
+            border: 2px solid #edeff2;
+            padding: 12px 8px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .opt-btn.active { border-color: var(--primary); background: #eef2ff; color: var(--primary); }
+
+        .input-group { margin-bottom: 12px; }
+        label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; color: var(--text-light); }
+        
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #edeff2;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.1); }
+
+        .result-panel {
+            grid-column: span 2;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 25px;
+        }
+
+        @media (max-width: 600px) { .result-panel { grid-column: span 1; flex-direction: column; gap: 20px; } }
+
+        .res-item .label { font-size: 11px; opacity: 0.8; text-transform: uppercase; font-weight: 600; }
+        .res-item .value { font-size: 24px; font-weight: 700; }
+        .res-item.highlight .value { color: var(--accent); font-size: 32px; }
+
+        .calc-btn {
+            grid-column: span 2;
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: var(--radius);
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        @media (max-width: 600px) { .calc-btn { grid-column: span 1; } }
+        .calc-btn:active { transform: scale(0.98); }
+
+        .invisible { visibility: hidden; opacity: 0; height: 0; margin: 0; overflow: hidden; }
+    </style>
+</head>
+<body>
+
+<div class="app-wrapper">
+    <header><h1>Onur'un Teknik Hesaplayıcısı</h1></header>
+
+    <div class="main-grid">
+        <div class="card">
+            <h3><span>📏</span> KESİT FORMU</h3>
+            <div class="selector-grid" id="geo-opts">
+                <div class="opt-btn active" onclick="setGeo('boru', this)">⭕ Boru</div>
+                <div class="opt-btn" onclick="setGeo('mil', this)">🌑 Dolu Mil</div>
+                <div class="opt-btn" onclick="setGeo('plaka', this)">🟦 Plaka</div>
+                <div class="opt-btn" onclick="setGeo('kare', this)">🔳 Profil</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3><span>🧪</span> MALZEME</h3>
+            <div class="selector-grid" id="mat-opts">
+                <div class="opt-btn active" onclick="setMat(7.85, this)">🔩 Çelik</div>
+                <div class="opt-btn" onclick="setMat(7.93, this)">✨ Paslanmaz</div>
+                <div class="opt-btn" onclick="setMat(2.70, this)">✈️ Alüminyum</div>
+                <div class="opt-btn" onclick="setMat(8.40, this)">🧱 Pirinç</div>
+            </div>
+            <div style="margin-top:15px">
+                <input type="number" id="custom-dens" step="0.01" oninput="manualDensUpdate()" placeholder="Özkütle (g/cm³)">
+            </div>
+        </div>
+
+        <div class="card">
+            <h3><span>📐</span> TEKNİK ÖLÇÜLER (mm)</h3>
+            <div class="input-group" id="group-v2"><label id="l2">Dış Çap</label><input type="number" id="v2" inputmode="decimal"></div>
+            <div class="input-group" id="group-v3"><label id="l3">Et Kalınlığı</label><input type="number" id="v3" inputmode="decimal"></div>
+            <div class="input-group" id="group-v1"><label id="l1">Boy</label><input type="number" id="v1" inputmode="decimal"></div>
+        </div>
+
+        <div class="card">
+            <h3><span>💰</span> TİCARİ BİLGİLER</h3>
+            <div class="input-group"><label>Adet</label><input type="number" id="qty" value="1"></div>
+            <div class="input-group"><label>Birim Fiyat (₺/KG)</label><input type="number" id="prc" placeholder="0.00"></div>
+        </div>
+
+        <button class="calc-btn" onclick="runCalc()">HESAPLAMAYI YAP</button>
+
+        <div class="card result-panel" id="result-box">
+            <div class="res-item"><div class="label">Birim Ağırlık</div><div class="value" id="out-unit">0,000 <small>KG</small></div></div>
+            <div class="res-item"><div class="label">Toplam Ağırlık</div><div class="value" id="out-total">0,000 <small>KG</small></div></div>
+            <div class="res-item highlight"><div class="label">Toplam Tutar</div><div class="value" id="out-price">0,00 ₺</div></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let geo = 'boru';
+    let currentDensity = 7.85;
+
+    function formatNumber(num, decimals) {
+        return num.toLocaleString('tr-TR', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+    }
+
+    function setGeo(t, e) {
+        geo = t;
+        document.querySelectorAll('#geo-opts .opt-btn').forEach(b => b.classList.remove('active'));
+        e.classList.add('active');
+        
+        const g3 = document.getElementById('group-v3');
+        g3.classList.remove('invisible');
+        
+        const l1 = document.getElementById('l1'), l2 = document.getElementById('l2'), l3 = document.getElementById('l3');
+
+        if(t === 'plaka') {
+            l1.innerText="Boy"; l2.innerText="Genişlik"; l3.innerText="Kalınlık";
+        } else if(t === 'mil') {
+            l1.innerText="Boy"; l2.innerText="Çap"; g3.classList.add('invisible');
+        } else if(t === 'boru') {
+            l1.innerText="Boy"; l2.innerText="Dış Çap"; l3.innerText="Et Kalınlığı";
+        } else if(t === 'kare') {
+            l1.innerText="Boy"; l2.innerText="Kenar Ölçüsü"; l3.innerText="Et Kalınlığı";
+        }
+    }
+
+    function setMat(d, e) {
+        currentDensity = d;
+        document.querySelectorAll('#mat-opts .opt-btn').forEach(b => b.classList.remove('active'));
+        e.classList.add('active');
+        document.getElementById('custom-dens').value = d;
+    }
+
+    function manualDensUpdate() {
+        const val = parseFloat(document.getElementById('custom-dens').value);
+        if(!isNaN(val)) {
+            currentDensity = val;
+            document.querySelectorAll('#mat-opts .opt-btn').forEach(b => b.classList.remove('active'));
+        }
+    }
+
+    function runCalc() {
+        const v1 = parseFloat(document.getElementById('v1').value)/10 || 0;
+        const v2 = parseFloat(document.getElementById('v2').value)/10 || 0;
+        const v3 = parseFloat(document.getElementById('v3').value)/10 || 0;
+        const q = parseFloat(document.getElementById('qty').value) || 0;
+        const p = parseFloat(document.getElementById('prc').value) || 0;
+
+        let vol = 0;
+        if(geo==='plaka') vol = v1*v2*v3;
+        else if(geo==='mil') vol = Math.PI * Math.pow(v2/2, 2) * v1;
+        else if(geo==='boru') vol = (Math.PI * Math.pow(v2/2, 2) * v1) - (Math.PI * Math.pow((v2/2)-v3, 2) * v1);
+        else if(geo==='kare') vol = (Math.pow(v2,2) - Math.pow(v2-(2*v3),2)) * v1;
+
+        const uKg = (vol * currentDensity) / 1000;
+        const tKg = uKg * q;
+        const tPr = tKg * p;
+
+        if(tKg > 0) {
+            document.getElementById('out-unit').innerHTML = `${formatNumber(uKg, 3)} <small>KG</small>`;
+            document.getElementById('out-total').innerHTML = `${formatNumber(tKg, 3)} <small>KG</small>`;
+            document.getElementById('out-price').innerText = formatNumber(tPr, 2) + " ₺";
+            if(window.innerWidth < 600) document.getElementById('result-box').scrollIntoView({behavior: 'smooth'});
+        } else {
+            alert("Onur, lütfen ölçüleri kontrol et!");
+        }
+    }
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            const inputs = Array.from(document.querySelectorAll('input:not([type="hidden"])'));
+            const index = inputs.indexOf(document.activeElement);
+            if (index > -1 && index < inputs.length - 1) inputs[index + 1].focus();
+            else runCalc();
+        }
+    });
+</script>
+
+</body>
+</html>
